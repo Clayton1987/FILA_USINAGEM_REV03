@@ -1,0 +1,135 @@
+{% extends 'usinagem/base.html' %}
+{% block title %}Detalhes da Fila{% endblock %}
+{% block content %}
+<h1>Detalhes da Fila: {{ fila.nome_item }}</h1>
+<br>
+
+<div class="table-responsive mb-4">
+    <table class="table table-striped table-bordered">
+        <thead class="thead-dark">
+            <tr>
+                <th>ID Fila</th>
+                <th>CC-Projeto</th>
+                <th>Nome Projeto</th>
+                <th>Número do Lote</th>
+                
+                <th>Projetista</th>
+                <th>Pessoa que Programou</th>
+                <th>Máquina para Usinar</th>
+                
+                <th>Prioridade</th>
+                <th>Imagem Item</th>
+                
+                
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>{{ fila.id_fila }}</td>
+                <td>{{ fila.cc_projeto }}</td>
+                <td>{{ fila.nome_projeto }}</td>
+                <td>{{ fila.numero_lote }}</td>
+                
+                <td>{{ fila.projetista }}</td>
+                <td>{{ fila.pessoa_programou }}</td>
+                <td>{{ fila.get_maquina_para_usinar_display }}</td>
+                <td>{{ fila.prioridade }}</td>
+                <td>{% if fila.desenho_item %}
+                <img src="{{ fila.desenho_item.url }}" alt="Imagem da Usinagem" style="max-width: 100px; height: auto;">
+                {% else %}
+                Sem Imagem
+                {% endif %}</td>
+                
+            </tr>
+        </tbody>
+    </table>
+</div>
+<hr>
+<h2>Operador</h2>
+<div class="table-responsive mb-4">
+    <table class="table table-striped table-bordered">
+        <thead class="thead-dark">
+            <tr>
+                <th>Operador que Executou</th>
+                <th>Máquina que Executou</th>
+                <th>OBS</th>
+                <th>Status</th>
+                
+
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>{{ fila.operador_executou }}</td>
+                <td>{{ fila.get_maquina_executou_display }}</td>
+                <td>{{ fila.obs }}</td>
+                <td><span class="badge {% if fila.status == 'CONCLUIDO' %}bg-success{% elif fila.status == 'PAUSADO' %}bg-warning{% else %}bg-primary{% endif %}">{{ fila.get_status_display }}</span></td>
+
+            </tr>
+        </tbody>
+    </table>
+</div>
+<hr>
+<h2>Lista de Peças para Usinar</h2>
+<a href="{% url 'peca_create' fila.id_fila %}" class="btn btn-primary mb-3">Adicionar Peça</a>
+
+<!-- Cálculo de tempo total (mantido como melhoria) -->
+{% with total_tempo=0 %}
+    {% for peca in fila.pecas.all %}
+        {% widthratio peca.tempo_usinagem_horas 1 1 as temp %}
+        {% with total_tempo=total_tempo|add:temp %}
+        {% endwith %}
+    {% endfor %}
+    <p><strong>Tempo Total de Usinagem Estimado:</strong> {{ total_tempo }} horas</p>
+{% endwith %}
+
+<table class="table table-striped table-bordered">
+    <thead class="thead-dark">
+        <tr>
+            <th>ID Peça</th>
+            <th>Quantidade</th>
+            <th>Imagem</th>
+            <th>Material</th>
+            <th>Tipo Usinagem</th>
+            <th>Caminho do Arquivo</th>
+            <th>Status</th>
+            <th>Tempo (Horas)</th>
+            <th>Código de Barra</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for peca in fila.pecas.all %}
+        <tr>
+            <td>{{ peca.id_peca }}</td>
+            <td>{{ peca.quantidade_pecas }}</td>
+            <td>
+                {% if peca.imagem_usinagem %}
+                <img src="{{ peca.imagem_usinagem.url }}" alt="Imagem da Usinagem" style="max-width: 100px; height: auto;">
+                {% else %}
+                Sem Imagem
+                {% endif %}
+            </td>
+            <td>{{ peca.material }}</td>
+            <td>{{ peca.tipo_usinagem }}</td>
+            <td><a href="file:///{{ peca.caminho_arquivo }}" target="_blank">{{ peca.caminho_arquivo }}</a></td>
+            <td>
+                <span class="badge {% if peca.status == 'CONCLUIDO' %}bg-success{% elif peca.status == 'REFAZENDO' %}bg-danger{% elif peca.status == 'PAUSADO' %}bg-warning{% else %}bg-info{% endif %}">{{ peca.get_status_display }}</span>
+            </td>
+            <td>{{ peca.tempo_usinagem_horas }}</td>
+            <td>{{ peca.codigo_barra }}</td>
+            <td>
+                <a href="{% url 'fila_detail' fila.pk %}" class="btn btn-outline-info btn-sm">Detalhes</a>
+                <a href="{% url 'peca_update' fila.pk %}" class="btn btn-outline-warning btn-sm">Editar</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="10">Nenhuma peça cadastrada.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<a href="{% url 'fila_list' %}" class="btn btn-secondary">Voltar para Lista</a>
+{% endblock %}

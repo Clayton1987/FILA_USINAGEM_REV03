@@ -1,0 +1,23 @@
+# Ignorar arquivos de log
+*.log
+
+# Ignorar pastas de cache
+__pycache__/
+*.pyc
+
+# Ignorar arquivos do sistema
+.DS_Store
+
+# Ignorar arquivos de ambiente
+.env
+
+# Ignorar pastas de dependências
+node_modules/
+
+
+# Ignorar a pasta de arquivos temporários
+temp/
+
+
+# Ignorar a pastas
+.venv/

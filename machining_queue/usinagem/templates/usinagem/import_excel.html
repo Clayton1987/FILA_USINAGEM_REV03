@@ -1,0 +1,94 @@
+{% extends 'usinagem/base.html' %}
+{% block title %}Importar de Excel{% endblock %}
+{% block content %}
+<h1>Importar Programações de Peças e Itens de Excel</h1>
+<p>Nota: Use o template Excel fornecido. Imagens de peças não são importadas via Excel; adicione-as manualmente após a importação.</p>
+
+<!-- Exemplo fixo para o usuário antes do upload -->
+<h3>Exemplo de Formato do Arquivo Excel</h3>
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>nome_item</th>
+            <th>cc_projeto</th>
+            <th>nome_projeto</th>
+            <th>maquina_para_usinar</th>
+            <th>projetista</th>
+            <th>pessoa_programou</th>
+            <th>operador_executou</th>
+            <th>maquina_executou</th>
+            <th>status</th>
+            <th>numero_lote</th>
+            <th>prioridade</th>
+            <th>obs</th>
+            <th>quantidade_pecas</th>
+            <th>material</th>
+            <th>tipo_usinagem</th>
+            <th>caminho_arquivo</th>
+            <th>status_peca</th>
+            <th>tempo_usinagem_horas</th>
+            <th>codigo_barra</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Item Exemplo 1</td>
+            <td>12345</td>
+            <td>Projeto Exemplo</td>
+            <td>MAQ1</td>
+            <td>João Silva</td>
+            <td>Maria Souza</td>
+            <td>Operador X</td>
+            <td>MAQ1</td>
+            <td>PROGRAMADO</td>
+            <td>1001</td>
+            <td>Alta</td>
+            <td>Observação exemplo</td>
+            <td>10</td>
+            <td>Aço</td>
+            <td>Fresagem</td>
+            <td>/caminho/arquivo.dxf</td>
+            <td>PROGRAMADO</td>
+            <td>2.5</td>
+            <td>1234567890</td>
+        </tr>
+    </tbody>
+</table>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary">Importar</button>
+    <a href="{% url 'fila_list' %}" class="btn btn-secondary">Cancelar</a>
+</form>
+
+{% if messages %}
+    <ul class="mt-3">
+        {% for message in messages %}
+        <li class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">{{ message }}</li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+<!-- Se o usuário já enviou um arquivo e houve leitura, mostrar os dados reais -->
+{% if cabecalho != None and linha_exemplo != None %}
+    <h3>Dados do Arquivo Carregado</h3>
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                {% for col in cabecalho %}
+                    <th>{{ col }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                {% for col in cabecalho %}
+                    <td>{{ linha_exemplo }}</td>
+                {% endfor %}
+            </tr>
+        </tbody>
+    </table>
+{% endif %}
+
+{% endblock %}

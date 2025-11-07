@@ -1,0 +1,13 @@
+{% extends 'usinagem/base.html' %}
+{% block title %}{% if form.instance.pk %}Editar{% else %}Nova{% endif %} Peça{% endblock %}
+{% block content %}
+<h1>{% if form.instance.pk %}Editar{% else %}Adicionar Nova{% endif %} Peça</h1>
+<form method="post" enctype="multipart/form-data">
+    <table>
+    {% csrf_token %}
+    {{ form.as_table }}
+    </table>
+    <button type="submit" class="btn btn-primary">Salvar</button>
+    <a href="{% url 'fila_list' %}" class="btn btn-secondary">Cancelar</a>
+</form>
+{% endblock %}

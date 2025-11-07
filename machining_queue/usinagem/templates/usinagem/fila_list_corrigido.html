@@ -1,0 +1,145 @@
+{% extends 'usinagem/base.html' %}
+
+{% block title %}Filas de Usinagem{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Filas de Usinagem</h1>
+        <div>
+            <a href="{% url 'fila_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Nova Fila
+            </a>
+            <a href="{% url 'import_excel' %}" class="btn btn-secondary">
+                <i class="fas fa-file-excel"></i> Importar de Excel
+            </a>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID Fila</th>
+                    <th>Nome Item</th>
+                    <th>Status</th>
+                    <th>Prioridade</th>
+                    <th>Qtd. Peças</th>
+                    <th class="text-center">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fila in filas %}
+                <tr>
+                    <td>
+                        <strong>#{{ fila.id_fila }}</strong>
+                    </td>
+                    <td>
+                        <a href="{% url 'fila_detail' fila.pk %}" class="text-decoration-none">
+                            {{ fila.nome_item|default:"Sem nome" }}
+                        </a>
+                    </td>
+                    <td>
+                        <span class="badge {% if fila.status == 'CONCLUIDO' %}bg-success{% elif fila.status == 'PAUSADO' %}bg-warning text-dark{% elif fila.status == 'EM_ANDAMENTO' %}bg-primary{% else %}bg-secondary{% endif %}">
+                            {{ fila.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if fila.prioridade == 'ALTA' %}
+                            <span class="badge bg-danger">{{ fila.prioridade }}</span>
+                        {% elif fila.prioridade == 'MEDIA' %}
+                            <span class="badge bg-warning text-dark">{{ fila.prioridade }}</span>
+                        {% else %}
+                            <span class="badge bg-success">{{ fila.prioridade|default:"NORMAL" }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge bg-info">{{ fila.pecas.count }} peça{{ fila.pecas.count|pluralize:"s" }}</span>
+                    </td>
+                    <td class="text-center">
+                        <div class="btn-group" role="group">
+                            <a href="{% url 'fila_detail' fila.pk %}" 
+                               class="btn btn-info btn-sm" 
+                               title="Ver detalhes da fila">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{% url 'fila_update' fila.pk %}" 
+                               class="btn btn-warning btn-sm" 
+                               title="Editar fila">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            {% if perms.usinagem.delete_fila %}
+                            <a href="{% url 'fila_delete' fila.pk %}" 
+                               class="btn btn-danger btn-sm" 
+                               title="Excluir fila"
+                               onclick="return confirm('Tem certeza que deseja excluir a fila \'{{ fila.nome_item }}\'? Esta ação não pode ser desfeita.')">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-4">
+                        <div class="text-muted">
+                            <i class="fas fa-inbox fa-3x mb-3"></i>
+                            <h5>Nenhuma fila encontrada</h5>
+                            <p>Comece criando sua primeira fila de usinagem.</p>
+                            <a href="{% url 'fila_create' %}" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Criar Primeira Fila
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if filas.has_other_pages %}
+        <nav aria-label="Navegação da paginação">
+            <ul class="pagination justify-content-center">
+                {% if filas.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1">Primeira</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ filas.previous_page_number }}">Anterior</a>
+                    </li>
+                {% endif %}
+
+                <li class="page-item active">
+                    <span class="page-link">
+                        Página {{ filas.number }} de {{ filas.paginator.num_pages }}
+                    </span>
+                </li>
+
+                {% if filas.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ filas.next_page_number }}">Próxima</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ filas.paginator.num_pages }}">Última</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+
+    <div class="mt-4">
+        <small class="text-muted">
+            Total de {{ filas.paginator.count|default:filas|length }} fila{{ filas.paginator.count|default:filas|length|pluralize:"s" }} de usinagem
+        </small>
+    </div>
+</div>
+{% endblock %}

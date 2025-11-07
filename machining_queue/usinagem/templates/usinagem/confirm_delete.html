@@ -1,0 +1,11 @@
+{% extends 'usinagem/base.html' %}
+{% block title %}Confirmar Deleção{% endblock %}
+{% block content %}
+<h1>Confirmar Deleção</h1>
+<p>Tem certeza que deseja deletar "{{ object }}"?</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Sim, Deletar</button>
+    <a href="{% url 'fila_list' %}" class="btn btn-secondary">Cancelar</a>
+</form>
+{% endblock %}
