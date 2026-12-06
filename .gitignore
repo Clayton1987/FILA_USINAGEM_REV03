@@ -1,0 +1,55 @@
+# >>> gerado pelo Claude (organizacao GitHub) >>>
+# Ambientes virtuais e cache
+.venv/
+venv/
+env/
+_.venv/
+.venv2/
+ENV_*/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+node_modules/
+.cache/
+*cache*.json
+*.log
+
+# Senhas e configuracoes locais
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.claude/settings.local.json
+
+# Arquivos temporarios do PyInstaller e downloads incompletos
+build/
+*.bak
+*.part
+
+# Videos, musicas e imagens baixadas
+*.mp4
+*.mkv
+*.avi
+*.mov
+*.webm
+*.flv
+*.wmv
+*.m4v
+*.mp3
+*.m4a
+*.wav
+*.flac
+*.ogg
+*.opus
+*.aac
+*.wma
+
+# Editor / sistema
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+# <<< fim <<<
